@@ -27,7 +27,7 @@
         }
         header {
             position: sticky; top: 0; z-index: 100;
-            background: rgba(13, 17, 23, 0.9);
+            background: rgba(13, 17, 23, 0.92);
             backdrop-filter: blur(12px);
             padding: 14px 16px 10px;
             border-bottom: 1px solid var(--border);
@@ -53,7 +53,7 @@
             transition: transform 0.1s;
         }
         .match-card:active { transform: scale(0.98); }
-        .match-time { width: 52px; font-size: 12px; font-weight: 700; color: var(--muted); }
+        .match-time { width: 56px; font-size: 12px; font-weight: 700; color: var(--muted); }
         .match-time.live { color: var(--live); animation: pulse 1.5s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
         
@@ -63,7 +63,6 @@
         .team-logo { width: 22px; height: 22px; object-fit: contain; }
         .score { font-size: 16px; font-weight: 700; min-width: 20px; text-align: right; }
 
-        /* Detay Modal (Alt Sayfa) */
         .modal {
             display: none; position: fixed; inset: 0; z-index: 200;
             background: var(--bg); overflow-y: auto;
@@ -101,7 +100,7 @@
         .lineup-col h4 { font-size: 14px; margin-bottom: 10px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
         .player-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #21262d; display: flex; justify-content: space-between; }
         .player-num { color: var(--muted); font-weight: 700; width: 24px; display: inline-block; }
-        .loader { text-align: center; padding: 40px; color: var(--muted); font-size: 14px; }
+        .loader { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
     </style>
 </head>
 <body>
@@ -125,7 +124,6 @@
     <div class="loader">Maçlar yükleniyor...</div>
 </div>
 
-<!-- Maç Detay Ekranı -->
 <div class="modal" id="detailModal">
     <div class="modal-header">
         <button class="back-btn" onclick="closeModal()">‹ Geri</button>
@@ -144,7 +142,27 @@
     let currentLeague = 'tur.1';
     let currentMatchData = null;
 
-    // Lig değiştirme
+    // Yedekli (Fallback) Veri Çekme Fonksiyonu - CORS engelini aşar
+    async function fetchWithProxy(targetUrl) {
+        const proxies = [
+            url => url, // Önce doğrudan dene
+            url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+            url => `https://corsproxy.io/?${encodeURIComponent(url)}`
+        ];
+
+        for (let makeUrl of proxies) {
+            try {
+                const res = await fetch(makeUrl(targetUrl));
+                if (res.ok) {
+                    return await res.json();
+                }
+            } catch (e) {
+                // Bir sonraki proxy'ye geç
+            }
+        }
+        throw new Error("Tüm veri kanalları yanıt vermedi.");
+    }
+
     document.querySelectorAll('.league-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.league-btn').forEach(b => b.classList.remove('active'));
@@ -154,14 +172,13 @@
         });
     });
 
-    // Maç listesini çek
     async function loadMatches() {
         const listEl = document.getElementById('matchList');
         listEl.innerHTML = '<div class="loader">Veriler güncelleniyor...</div>';
         
         try {
-            const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${currentLeague}/scoreboard`);
-            const data = await res.json();
+            const target = `https://site.api.espn.com/apis/site/v2/sports/soccer/${currentLeague}/scoreboard`;
+            const data = await fetchWithProxy(target);
             
             if (!data.events || data.events.length === 0) {
                 listEl.innerHTML = '<div class="loader">Bu ligde yakın tarihli maç bulunamadı.</div>';
@@ -181,7 +198,8 @@
                 else if (state === 'post') timeText = 'MS';
                 else {
                     const d = new Date(event.date);
-                    timeText = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+                    timeText = d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) + ' ' +
+                               d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
                 }
 
                 const card = document.createElement('div');
@@ -209,11 +227,10 @@
                 listEl.appendChild(card);
             });
         } catch (err) {
-            listEl.innerHTML = '<div class="loader">Bağlantı hatası oluştu. İnternetini kontrol et.</div>';
+            listEl.innerHTML = `<div class="loader">Veri çekilemedi (${err.message}).<br>Lütfen Yenile butonuna bas.</div>`;
         }
     }
 
-    // Maç detayını (İstatistik + Kadro) çek
     async function openMatchDetail(eventId, home, away, timeText) {
         const modal = document.getElementById('detailModal');
         const contentEl = document.getElementById('modalContent');
@@ -221,12 +238,12 @@
         
         document.getElementById('modalScoreboard').innerHTML = `
             <div class="sb-team">
-                <img src="${home.team.logo || ''}">
+                <img src="${home.team.logo || ''}" onerror="this.style.display='none'">
                 <span>${home.team.shortDisplayName}</span>
             </div>
             <div class="sb-score">${home.score || 0} - ${away.score || 0}</div>
             <div class="sb-team">
-                <img src="${away.team.logo || ''}">
+                <img src="${away.team.logo || ''}" onerror="this.style.display='none'">
                 <span>${away.team.shortDisplayName}</span>
             </div>
         `;
@@ -235,8 +252,8 @@
         contentEl.innerHTML = '<div class="loader">Detaylar ve kadrolar yükleniyor...</div>';
 
         try {
-            const res = await fetch(`https://site.api.espn.com/apis/site/v2/sports/soccer/${currentLeague}/summary?event=${eventId}`);
-            currentMatchData = await res.json();
+            const target = `https://site.api.espn.com/apis/site/v2/sports/soccer/${currentLeague}/summary?event=${eventId}`;
+            currentMatchData = await fetchWithProxy(target);
             renderStats();
         } catch (e) {
             contentEl.innerHTML = '<div class="loader">Detay verisi alınamadı.</div>';
@@ -250,7 +267,6 @@
         else renderLineups();
     }
 
-    // İstatistikleri çiz
     function renderStats() {
         const contentEl = document.getElementById('modalContent');
         const teams = currentMatchData?.boxscore?.teams;
@@ -298,7 +314,6 @@
         contentEl.innerHTML = html;
     }
 
-    // Kadroları çiz
     function renderLineups() {
         const contentEl = document.getElementById('modalContent');
         const rosters = currentMatchData?.rosters;
@@ -337,7 +352,6 @@
         document.getElementById('detailModal').classList.remove('open');
     }
 
-    // İlk açılışta maçları yükle ve 30 saniyede bir otomatik güncelle
     loadMatches();
     setInterval(loadMatches, 30000);
 </script>
