@@ -6,34 +6,25 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SkorPro">
-    <title>SkorPro - Canlı Skor & Analiz</title>
+    <title>SkorPro</title>
     <style>
         :root {
-            --bg: #0d1117;
-            --card: #161b22;
-            --border: #30363d;
-            --text: #f0f6fc;
-            --muted: #8b949e;
-            --accent: #2ea043;
-            --live: #f85149;
+            --bg: #0d1117; --card: #161b22; --border: #30363d;
+            --text: #f0f6fc; --muted: #8b949e; --accent: #2ea043; --live: #f85149;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: env(safe-area-inset-bottom);
+            background-color: var(--bg); color: var(--text);
+            padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
         }
         header {
             position: sticky; top: 0; z-index: 100;
-            background: rgba(13, 17, 23, 0.92);
-            backdrop-filter: blur(12px);
-            padding: 14px 16px 10px;
-            border-bottom: 1px solid var(--border);
+            background: rgba(13, 17, 23, 0.92); backdrop-filter: blur(12px);
+            padding: 14px 16px 10px; border-bottom: 1px solid var(--border);
         }
         .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-        .top-bar h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+        .top-bar h1 { font-size: 22px; font-weight: 800; }
         .refresh-btn {
             background: var(--card); border: 1px solid var(--border); color: var(--text);
             padding: 6px 12px; border-radius: 20px; font-size: 13px; cursor: pointer;
@@ -50,10 +41,8 @@
         .match-card {
             background: var(--card); border: 1px solid var(--border); border-radius: 14px;
             padding: 14px; margin-bottom: 10px; display: flex; align-items: center; cursor: pointer;
-            transition: transform 0.1s;
         }
-        .match-card:active { transform: scale(0.98); }
-        .match-time { width: 56px; font-size: 12px; font-weight: 700; color: var(--muted); }
+        .match-time { width: 64px; font-size: 12px; font-weight: 700; color: var(--muted); }
         .match-time.live { color: var(--live); animation: pulse 1.5s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
         
@@ -63,30 +52,17 @@
         .team-logo { width: 22px; height: 22px; object-fit: contain; }
         .score { font-size: 16px; font-weight: 700; min-width: 20px; text-align: right; }
 
-        .modal {
-            display: none; position: fixed; inset: 0; z-index: 200;
-            background: var(--bg); overflow-y: auto;
-            padding-top: env(safe-area-inset-top);
-        }
+        .modal { display: none; position: fixed; inset: 0; z-index: 200; background: var(--bg); overflow-y: auto; padding-top: env(safe-area-inset-top); }
         .modal.open { display: block; }
-        .modal-header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg);
-        }
+        .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); }
         .back-btn { background: none; border: none; color: #58a6ff; font-size: 16px; font-weight: 600; cursor: pointer; }
-        .scoreboard-box {
-            display: flex; justify-content: space-around; align-items: center;
-            padding: 24px 16px; background: var(--card); border-bottom: 1px solid var(--border);
-        }
+        .scoreboard-box { display: flex; justify-content: space-around; align-items: center; padding: 24px 16px; background: var(--card); border-bottom: 1px solid var(--border); }
         .sb-team { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 35%; text-align: center; font-size: 14px; font-weight: 600; }
-        .sb-team img { width: 48px; height: 48px; }
+        .sb-team img { width: 48px; height: 48px; object-fit: contain; }
         .sb-score { font-size: 32px; font-weight: 800; }
         
         .tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--card); }
-        .tab {
-            flex: 1; text-align: center; padding: 12px; font-size: 14px; font-weight: 600;
-            color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer;
-        }
+        .tab { flex: 1; text-align: center; padding: 12px; font-size: 14px; font-weight: 600; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; }
         .tab.active { color: var(--text); border-bottom-color: var(--accent); }
         
         .tab-content { padding: 16px; max-width: 600px; margin: 0 auto; }
@@ -98,9 +74,9 @@
 
         .lineup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
         .lineup-col h4 { font-size: 14px; margin-bottom: 10px; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-        .player-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #21262d; display: flex; justify-content: space-between; }
+        .player-item { font-size: 13px; padding: 6px 0; border-bottom: 1px solid #21262d; }
         .player-num { color: var(--muted); font-weight: 700; width: 24px; display: inline-block; }
-        .loader { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+        .loader { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
     </style>
 </head>
 <body>
@@ -140,220 +116,125 @@
 
 <script>
     let currentLeague = 'tur.1';
-    let currentMatchData = null;
-
-    // Yedekli (Fallback) Veri Çekme Fonksiyonu - CORS engelini aşar
-    async function fetchWithProxy(targetUrl) {
-        const proxies = [
-            url => url, // Önce doğrudan dene
-            url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-            url => `https://corsproxy.io/?${encodeURIComponent(url)}`
-        ];
-
-        for (let makeUrl of proxies) {
-            try {
-                const res = await fetch(makeUrl(targetUrl));
-                if (res.ok) {
-                    return await res.json();
-                }
-            } catch (e) {
-                // Bir sonraki proxy'ye geç
-            }
-        }
-        throw new Error("Tüm veri kanalları yanıt vermedi.");
-    }
+    let allMatches = {};
+    let selectedMatch = null;
 
     document.querySelectorAll('.league-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.league-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
             currentLeague = btn.dataset.code;
-            loadMatches();
+            renderMatches();
         });
     });
 
     async function loadMatches() {
         const listEl = document.getElementById('matchList');
-        listEl.innerHTML = '<div class="loader">Veriler güncelleniyor...</div>';
-        
         try {
-            const target = `https://site.api.espn.com/apis/site/v2/sports/soccer/${currentLeague}/scoreboard`;
-            const data = await fetchWithProxy(target);
-            
-            if (!data.events || data.events.length === 0) {
-                listEl.innerHTML = '<div class="loader">Bu ligde yakın tarihli maç bulunamadı.</div>';
-                return;
-            }
-
-            listEl.innerHTML = '';
-            data.events.forEach(event => {
-                const comp = event.competitions[0];
-                const home = comp.competitors.find(c => c.homeAway === 'home');
-                const away = comp.competitors.find(c => c.homeAway === 'away');
-                const state = event.status.type.state;
-                const isLive = state === 'in';
-                
-                let timeText = '';
-                if (isLive) timeText = event.status.displayClock;
-                else if (state === 'post') timeText = 'MS';
-                else {
-                    const d = new Date(event.date);
-                    timeText = d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) + ' ' +
-                               d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-                }
-
-                const card = document.createElement('div');
-                card.className = 'match-card';
-                card.onclick = () => openMatchDetail(event.id, home, away, timeText);
-                card.innerHTML = `
-                    <div class="match-time ${isLive ? 'live' : ''}">${timeText}</div>
-                    <div class="teams">
-                        <div class="team-row">
-                            <div class="team-info">
-                                <img class="team-logo" src="${home.team.logo || ''}" onerror="this.style.display='none'">
-                                <span>${home.team.shortDisplayName || home.team.displayName}</span>
-                            </div>
-                            <span class="score">${state === 'pre' ? '-' : home.score}</span>
-                        </div>
-                        <div class="team-row">
-                            <div class="team-info">
-                                <img class="team-logo" src="${away.team.logo || ''}" onerror="this.style.display='none'">
-                                <span>${away.team.shortDisplayName || away.team.displayName}</span>
-                            </div>
-                            <span class="score">${state === 'pre' ? '-' : away.score}</span>
-                        </div>
-                    </div>
-                `;
-                listEl.appendChild(card);
-            });
+            // Doğrudan kendi depomuzdaki data.json dosyasını okuyoruz (CORS engeli sıfır)
+            const res = await fetch(`data.json?t=${Date.now()}`);
+            if (!res.ok) throw new Error("data.json henüz oluşturulmadı");
+            allMatches = await res.json();
+            renderMatches();
         } catch (err) {
-            listEl.innerHTML = `<div class="loader">Veri çekilemedi (${err.message}).<br>Lütfen Yenile butonuna bas.</div>`;
+            listEl.innerHTML = `<div class="loader">Veri dosyası bekleniyor...<br>GitHub Actions sekmesinden botu bir kez çalıştırın.</div>`;
         }
     }
 
-    async function openMatchDetail(eventId, home, away, timeText) {
-        const modal = document.getElementById('detailModal');
-        const contentEl = document.getElementById('modalContent');
-        document.getElementById('modalStatus').innerText = timeText;
+    function renderMatches() {
+        const listEl = document.getElementById('matchList');
+        const events = allMatches[currentLeague] || [];
         
-        document.getElementById('modalScoreboard').innerHTML = `
-            <div class="sb-team">
-                <img src="${home.team.logo || ''}" onerror="this.style.display='none'">
-                <span>${home.team.shortDisplayName}</span>
-            </div>
-            <div class="sb-score">${home.score || 0} - ${away.score || 0}</div>
-            <div class="sb-team">
-                <img src="${away.team.logo || ''}" onerror="this.style.display='none'">
-                <span>${away.team.shortDisplayName}</span>
-            </div>
-        `;
-        
-        modal.classList.add('open');
-        contentEl.innerHTML = '<div class="loader">Detaylar ve kadrolar yükleniyor...</div>';
-
-        try {
-            const target = `https://site.api.espn.com/apis/site/v2/sports/soccer/${currentLeague}/summary?event=${eventId}`;
-            currentMatchData = await fetchWithProxy(target);
-            renderStats();
-        } catch (e) {
-            contentEl.innerHTML = '<div class="loader">Detay verisi alınamadı.</div>';
+        if (!events.length) {
+            listEl.innerHTML = '<div class="loader">Bu ligde yakın tarihli maç bulunamadı.</div>';
+            return;
         }
+
+        listEl.innerHTML = '';
+        events.forEach(ev => {
+            const isLive = ev.state === 'in';
+            let timeText = isLive ? ev.clock : (ev.state === 'post' ? 'MS' :
+                new Date(ev.date).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' }) + ' ' +
+                new Date(ev.date).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.onclick = () => openMatchDetail(ev, timeText);
+            card.innerHTML = `
+                <div class="match-time ${isLive ? 'live' : ''}">${timeText}</div>
+                <div class="teams">
+                    <div class="team-row">
+                        <div class="team-info">
+                            <img class="team-logo" src="${ev.home.logo}" onerror="this.style.display='none'">
+                            <span>${ev.home.name}</span>
+                        </div>
+                        <span class="score">${ev.state === 'pre' ? '-' : ev.home.score}</span>
+                    </div>
+                    <div class="team-row">
+                        <div class="team-info">
+                            <img class="team-logo" src="${ev.away.logo}" onerror="this.style.display='none'">
+                            <span>${ev.away.name}</span>
+                        </div>
+                        <span class="score">${ev.state === 'pre' ? '-' : ev.away.score}</span>
+                    </div>
+                </div>`;
+            listEl.appendChild(card);
+        });
+    }
+
+    function openMatchDetail(ev, timeText) {
+        selectedMatch = ev;
+        document.getElementById('modalStatus').innerText = timeText;
+        document.getElementById('modalScoreboard').innerHTML = `
+            <div class="sb-team"><img src="${ev.home.logo}" onerror="this.style.display='none'"><span>${ev.home.name}</span></div>
+            <div class="sb-score">${ev.state === 'pre' ? '0' : ev.home.score} - ${ev.state === 'pre' ? '0' : ev.away.score}</div>
+            <div class="sb-team"><img src="${ev.away.logo}" onerror="this.style.display='none'"><span>${ev.away.name}</span></div>`;
+        document.getElementById('detailModal').classList.add('open');
+        renderStats();
     }
 
     function switchTab(tab, el) {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
         el.classList.add('active');
-        if (tab === 'stats') renderStats();
-        else renderLineups();
+        tab === 'stats' ? renderStats() : renderLineups();
     }
 
     function renderStats() {
         const contentEl = document.getElementById('modalContent');
-        const teams = currentMatchData?.boxscore?.teams;
-        
+        const teams = selectedMatch?.stats;
         if (!teams || teams.length < 2 || !teams[0].statistics?.length) {
             contentEl.innerHTML = '<div class="loader">Bu maç için henüz istatistik verisi girilmemiş.</div>';
             return;
         }
-
-        const homeStats = teams[0].statistics;
-        const awayStats = teams[1].statistics;
-        const statNames = {
-            'possessionPct': 'Topla Oynama (%)',
-            'totalShots': 'Toplam Şut',
-            'shotsOnTarget': 'İsabetli Şut',
-            'wonCorners': 'Korner',
-            'foulsCommitted': 'Faul',
-            'yellowCards': 'Sarı Kart',
-            'redCards': 'Kırmızı Kart'
-        };
-
-        let html = '';
-        homeStats.forEach((s, idx) => {
-            const awayVal = parseFloat(awayStats[idx]?.displayValue || 0);
-            const homeVal = parseFloat(s.displayValue || 0);
-            const total = homeVal + awayVal || 1;
-            const homePct = (homeVal / total) * 100;
-            const awayPct = (awayVal / total) * 100;
-            const label = statNames[s.name] || s.label || s.name;
-
-            html += `
-                <div class="stat-row">
-                    <div class="stat-labels">
-                        <span>${s.displayValue}</span>
-                        <span style="color: var(--muted)">${label}</span>
-                        <span>${awayStats[idx]?.displayValue || 0}</span>
-                    </div>
-                    <div class="stat-bar-bg">
-                        <div class="stat-bar-home" style="width: ${homePct}%"></div>
-                        <div class="stat-bar-away" style="width: ${awayPct}%"></div>
-                    </div>
-                </div>
-            `;
-        });
-        contentEl.innerHTML = html;
+        const statNames = { 'possessionPct': 'Topla Oynama (%)', 'totalShots': 'Toplam Şut', 'shotsOnTarget': 'İsabetli Şut', 'wonCorners': 'Korner', 'foulsCommitted': 'Faul', 'yellowCards': 'Sarı Kart', 'redCards': 'Kırmızı Kart' };
+        contentEl.innerHTML = teams[0].statistics.map((s, idx) => {
+            const h = parseFloat(s.displayValue || 0), a = parseFloat(teams[1].statistics[idx]?.displayValue || 0), tot = (h + a) || 1;
+            return `<div class="stat-row">
+                <div class="stat-labels"><span>${s.displayValue}</span><span style="color:var(--muted)">${statNames[s.name] || s.label || s.name}</span><span>${teams[1].statistics[idx]?.displayValue || 0}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-home" style="width:${(h/tot)*100}%"></div><div class="stat-bar-away" style="width:${(a/tot)*100}%"></div></div>
+            </div>`;
+        }).join('');
     }
 
     function renderLineups() {
         const contentEl = document.getElementById('modalContent');
-        const rosters = currentMatchData?.rosters;
-
+        const rosters = selectedMatch?.rosters;
         if (!rosters || rosters.length < 2) {
             contentEl.innerHTML = '<div class="loader">Kadro bilgisi henüz açıklanmadı.</div>';
             return;
         }
-
-        const buildTeamList = (teamRoster) => {
-            const starters = teamRoster.roster.filter(p => p.starter);
-            const subs = teamRoster.roster.filter(p => !p.starter);
-            
-            let listHtml = `<h4>${teamRoster.team.shortDisplayName} (İlk 11)</h4>`;
-            starters.forEach(p => {
-                listHtml += `<div class="player-item"><span><span class="player-num">${p.jersey || '-'}</span>${p.athlete.shortName}</span></div>`;
-            });
-            if (subs.length > 0) {
-                listHtml += `<h4 style="margin-top:16px; color:var(--muted)">Yedekler</h4>`;
-                subs.forEach(p => {
-                    listHtml += `<div class="player-item" style="color:var(--muted)"><span><span class="player-num">${p.jersey || '-'}</span>${p.athlete.shortName}</span></div>`;
-                });
-            }
-            return listHtml;
+        const buildTeamList = (r) => {
+            const starters = r.roster.filter(p => p.starter), subs = r.roster.filter(p => !p.starter);
+            return `<h4>${r.team.shortDisplayName} (İlk 11)</h4>` +
+                starters.map(p => `<div class="player-item"><span class="player-num">${p.jersey || '-'}</span>${p.athlete.shortName}</div>`).join('') +
+                (subs.length ? `<h4 style="margin-top:16px;color:var(--muted)">Yedekler</h4>` + subs.map(p => `<div class="player-item" style="color:var(--muted)"><span class="player-num">${p.jersey || '-'}</span>${p.athlete.shortName}</div>`).join('') : '');
         };
-
-        contentEl.innerHTML = `
-            <div class="lineup-grid">
-                <div class="lineup-col">${buildTeamList(rosters[0])}</div>
-                <div class="lineup-col">${buildTeamList(rosters[1])}</div>
-            </div>
-        `;
+        contentEl.innerHTML = `<div class="lineup-grid"><div class="lineup-col">${buildTeamList(rosters[0])}</div><div class="lineup-col">${buildTeamList(rosters[1])}</div></div>`;
     }
 
-    function closeModal() {
-        document.getElementById('detailModal').classList.remove('open');
-    }
-
+    function closeModal() { document.getElementById('detailModal').classList.remove('open'); }
     loadMatches();
-    setInterval(loadMatches, 30000);
+    setInterval(loadMatches, 60000);
 </script>
 </body>
 </html>
